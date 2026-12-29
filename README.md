@@ -11,6 +11,8 @@ Portable skills for multiple AI tools. Actual model capability, context usage, a
 
 Start with [installation](#install) or the [Rust CLI](https://github.com/orchnesai/orchnes-cli) for local validation, installation and export without a model API key. For reproducible feedback and small contributions, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+Explore all 26 skills and generate local installation commands in the free [Skill Explorer](https://huggingface.co/spaces/orchnes/ORCHNES-360-Skill-Explorer) (static; no model inference).
+
 Each skill is a folder with a `SKILL.md` following the open **Agent Skills** format
 (YAML frontmatter + Markdown instructions). Compatible agents can load names and descriptions first and defer full instructions until needed. Actual context usage depends on the agent implementation.
 
