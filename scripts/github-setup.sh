@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Orchnes 360 — GitHub settings as code for the "orchnesai" organization and its repositories.
 #
-# What it does (safe to run more than once; nothing is deleted):
+# Historical organization bootstrap; this mutates organization and repository settings.
+# Do not run as a routine metadata refresh. Review current policies, ownership and
+# release/security settings before any explicitly approved administrative execution.
+# What it does:
 #   1. Organization profile, member defaults, Actions policy, code security defaults
 #   2. Organization profile README (orchnesai/.github -> profile/README.md)
 #   3. Moves orchnes/orchnes-360 and orchnes/orchnes-cli into orchnesai (old links redirect)
@@ -40,8 +43,8 @@ json() { local body err; body=$(cat); err=$(gh api --method "$1" "$2" --input - 
 echo "== organization $ORG"
 json PATCH "orgs/$ORG" "profile and member defaults (members: read-only, no repo creation/forking)" <<EOF
 {"name": "Orchnes 360",
- "description": "Open-source Agent Skills that take any AI from idea to a running business.",
- "blog": "https://github.com/$ORG/orchnes-360",
+ "description": "Open-source Agent Skills and Rust CLI for reusable AI workflows.",
+ "blog": "https://orchnes.com",
  "default_repository_permission": "read",
  "members_can_create_repositories": false,
  "members_can_create_public_repositories": false,
@@ -102,24 +105,29 @@ fi
 readme=$(cat <<'MD'
 ## Orchnes 360
 
-Open-source **Agent Skills** that take any AI from idea to a running business, in any AI tool
-(Claude Code, Codex, Cursor, Copilot, Gemini CLI and more).
+Open-source **Agent Skills** for software development, research, security and business workflows.
+The skills describe reusable procedures and approval boundaries for compatible agents, including Claude Code, Codex, Cursor, Copilot and Gemini CLI. They are not a hosted autonomous service.
+
+[![Website](https://img.shields.io/badge/web-orchnes.com-111111)](https://orchnes.com)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-orchnes-0A66C2)](https://www.linkedin.com/company/orchnes)
+[![Instagram](https://img.shields.io/badge/Instagram-orchnesai-E4405F)](https://www.instagram.com/orchnesai)
 
 | Repository | What it is |
 |---|---|
 | [**orchnes-360**](https://github.com/orchnesai/orchnes-360) | 26 skills: planning, software engineering, security, infrastructure, company setup, commerce, growth, research, analysis, daily assistant |
-| [**orchnes-cli**](https://github.com/orchnesai/orchnes-cli) | Rust CLI: install skills into any agent, export to 9 formats, route tasks to model tiers, call any LLM through one gateway |
+| [**orchnes-cli**](https://github.com/orchnesai/orchnes-cli) | Rust CLI: validate, install and export skills to nine formats, route tasks to model tiers, and call supported OpenAI-compatible or Anthropic models |
+
+**Get started:** see the [installation guide](https://github.com/orchnesai/orchnes-360#install) for your tool, or [try the CLI locally without a model API key](https://github.com/orchnesai/orchnes-cli#first-run-a-portable-skill-no-api-key). The CLI and skills are MIT-licensed; external model providers may charge for inference.
 
 **Principles:** short and evidence-based answers, no false "done", human approval for irreversible steps, lowest-cost option first.
 
-MIT licensed · Security reports: use *Report a vulnerability* on the repository's Security tab.
+MIT licensed · [Contributing](https://github.com/orchnesai/.github/blob/main/CONTRIBUTING.md) · [Security](https://github.com/orchnesai/.github/blob/main/SECURITY.md) · [Support](https://github.com/orchnesai/.github/blob/main/SUPPORT.md)
 MD
 )
 sha=$(gh api "repos/$ORG/.github/contents/profile/README.md" --jq .sha 2>/dev/null || true)
 content=$(printf '%s\n' "$readme" | base64 | tr -d '\n')
 if [ -n "$sha" ]; then
-  gh api --method PUT "repos/$ORG/.github/contents/profile/README.md" -f message="Update profile README" \
-    -f content="$content" -f sha="$sha" --silent 2>/dev/null && ok "profile README updated" || warn "profile README (failed)"
+  ok "existing profile README preserved (update through its normal review flow)"
 else
   gh api --method PUT "repos/$ORG/.github/contents/profile/README.md" -f message="Add profile README" \
     -f content="$content" --silent 2>/dev/null && ok "profile README added" || warn "profile README (failed)"
@@ -193,15 +201,15 @@ EOF
 }
 
 configure orchnes-360 \
-  "Orchnes 360 — end-to-end Agent Skills for AI agents: from idea to a running business, in any AI tool (Codex, Claude Code, Cursor, Copilot, Gemini CLI...)." \
-  "https://github.com/$ORG/orchnes-cli" \
-  '["agent-skills","ai-agents","claude-code","codex","cursor","github-copilot","gemini-cli","llm","prompt-engineering","orchestration","skills"]' \
+  "MIT-licensed library of 26 reusable Agent Skills for AI coding assistants, research, security and operations. Documented installation for Claude Code, Codex, Cursor, Copilot and Gemini CLI." \
+  "https://orchnes.com" \
+  '["agent-skills","agentic-ai","ai","ai-agents","ai-tools","automation","claude","claude-code","codex","cursor","developer-tools","gemini-cli","github-copilot","llm","open-source","orchestration","prompt-engineering","skill-library","skills","software-engineering"]' \
   skills
 
 configure orchnes-cli \
-  "orchnes — Orchnes 360 CLI in Rust: install Agent Skills into any AI agent, export to 9 formats, route tasks to model tiers and call any LLM through one gateway." \
-  "https://github.com/$ORG/orchnes-360" \
-  '["rust","cli","agent-skills","ai-agents","llm","llm-gateway","orchestration","openai-compatible","anthropic","ollama"]' \
+  "Open-source Rust CLI for Agent Skills: validate, install and export to nine formats, route tasks and call supported OpenAI-compatible or Anthropic models." \
+  "https://orchnes.com" \
+  '["agent-skills","agentic-ai","ai","ai-agents","anthropic","claude","claude-code","cli","codex","command-line-tool","cursor","developer-tools","llm","llm-gateway","llm-router","ollama","open-source","openai-compatible","orchestration","rust"]' \
   check
 
 echo
