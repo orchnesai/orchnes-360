@@ -4,7 +4,7 @@
   "displayName": "ORCHNES 360",
   "version": "0.3.1",
   "description": "26 portable Agent Skills for evidence-backed engineering, research, security and business workflows, with explicit validation and approval boundaries.",
-  "logo": "assets/logo.png",
+  "logo": "logo.png",
   "suggestedPrompts": [
     "Use the planner skill to define acceptance checks for this empty demo project.",
     "Use root-cause-analysis to investigate this synthetic failing test without changing files.",
