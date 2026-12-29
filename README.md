@@ -14,6 +14,8 @@ Start with [installation](#install) or the [Rust CLI](https://github.com/orchnes
 Each skill is a folder with a `SKILL.md` following the open **Agent Skills** format
 (YAML frontmatter + Markdown instructions). Compatible agents can load names and descriptions first and defer full instructions until needed. Actual context usage depends on the agent implementation.
 
+Try [three practical examples](docs/EXAMPLES.md) with prompts, expected outputs and acceptance checks. See [evaluation evidence and limits](docs/EXAMPLES.md#evaluation-evidence-and-limits) for the dated result reports and what they do not establish.
+
 ## Skills
 
 | Skill | What it does |
