@@ -1,7 +1,7 @@
 {
   "name": "orchnes-project-tools",
   "displayName": "ORCHNES Project Tools",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Three text-only software engineering teaching guides for synthetic architecture, code-review reasoning and bug diagnosis scenarios. No workspace access or tool execution.",
   "author": {
     "name": "Ömer Faruk Alibal",
@@ -15,5 +15,9 @@
     "debugging",
     "architecture",
     "testing"
-  ]
+  ],
+  "privacyPolicyUrl": "https://github.com/orchnesai/orchnes-360/blob/directory-claude-teaching-v0.1.2/directory/claude-project-tools/PRIVACY.md",
+  "supportUrl": "https://github.com/orchnesai/orchnes-360/issues",
+  "documentationUrl": "https://github.com/orchnesai/orchnes-360/blob/directory-claude-teaching-v0.1.2/directory/claude-project-tools/README.md",
+  "termsOfServiceUrl": "https://github.com/orchnesai/orchnes-360/blob/directory-claude-teaching-v0.1.2/directory/claude-project-tools/TERMS.md"
 }

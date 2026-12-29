@@ -14,4 +14,4 @@ The package provides Markdown-only teaching examples and response-guidance for t
 
 If asked to read a project, uploaded file, past chat, run a command or change a file, explain that this teaching edition does not perform that action and offer a synthetic explanation instead. When facts are absent, label the uncertainty. The host's model and safeguards remain authoritative.
 
-Source and routine support: https://github.com/orchnesai/orchnes-360/issues. Security reporting instructions: https://github.com/orchnesai/orchnes-360/security/policy.
+Source and routine support: [GitHub issues](https://github.com/orchnesai/orchnes-360/issues). Security reporting: [security policy](https://github.com/orchnesai/orchnes-360/security/policy). [Privacy notice](PRIVACY.md) · [Usage terms](TERMS.md).
