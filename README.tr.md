@@ -14,6 +14,8 @@ Birden fazla yapay zekâ aracında taşınabilir talimatlar sunar. Modelin yeten
 Her beceri, açık **Agent Skills** biçimine uyan bir `SKILL.md` dosyası içeren bir klasördür
 (YAML frontmatter + Markdown talimatlar). Uyumlu ajanlar önce ad ve açıklamaları yükleyip asıl talimatları gerektiğinde okuyabilir. Gerçek bağlam kullanımı ajan uygulamasına bağlıdır.
 
+İstemler, beklenen çıktılar ve kabul kontrolleriyle [üç uygulamalı örneği](docs/EXAMPLES.md) deneyin (İngilizce). Tarihli sonuç raporlarını ve sınırlarını [değerlendirme kanıtları](docs/EXAMPLES.md#evaluation-evidence-and-limits) bölümünde inceleyebilirsiniz.
+
 ## Skill'ler
 
 | Skill | Ne yapar |
