@@ -1,0 +1,15 @@
+{
+  "name": "orchnes-project-tools",
+  "description": "Text-only developer teaching for synthetic architecture and bug reasoning.",
+  "owner": {
+    "name": "Ömer Faruk Alibal",
+    "url": "https://github.com/orchnesai"
+  },
+  "plugins": [
+    {
+      "name": "orchnes-project-tools",
+      "source": "./",
+      "description": "Three text-only software engineering teaching guides for synthetic architecture, code-review reasoning and bug diagnosis scenarios. No workspace access or tool execution."
+    }
+  ]
+}

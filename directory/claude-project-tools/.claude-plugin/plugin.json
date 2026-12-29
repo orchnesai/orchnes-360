@@ -1,0 +1,19 @@
+{
+  "name": "orchnes-project-tools",
+  "displayName": "ORCHNES Project Tools",
+  "version": "0.1.1",
+  "description": "Three text-only software engineering teaching guides for synthetic architecture, code-review reasoning and bug diagnosis scenarios. No workspace access or tool execution.",
+  "author": {
+    "name": "Ömer Faruk Alibal",
+    "url": "https://github.com/orchnesai"
+  },
+  "homepage": "https://github.com/orchnesai/orchnes-360",
+  "repository": "https://github.com/orchnesai/orchnes-360",
+  "license": "MIT",
+  "keywords": [
+    "code-review",
+    "debugging",
+    "architecture",
+    "testing"
+  ]
+}
