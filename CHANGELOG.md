@@ -3,6 +3,8 @@
 All notable changes to Orchnes 360 are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- Root Agent Plugins v1 metadata for compatible hosts; this is a release candidate, not a marketplace listing or a claim of host-specific installation validation.
 ### Changed
 - Repository moved to the `orchnesai` organization: links, badges and install commands now use `github.com/orchnesai/...` (old `github.com/orchnes/...` links redirect).
 ### Fixed

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "orchnes-360",
+  "version": "0.3.1",
+  "description": "26 reusable Agent Skills for evidence-backed software engineering, research, security and business workflows.",
+  "author": {
+    "name": "Ömer Faruk Alibal",
+    "url": "https://github.com/orchnesai"
+  },
+  "homepage": "https://github.com/orchnesai/orchnes-360",
+  "repository": "https://github.com/orchnesai/orchnes-360",
+  "license": "MIT",
+  "keywords": [
+    "orchnes-360",
+    "agent-skills",
+    "workflow-planning",
+    "root-cause-analysis",
+    "token-economy"
+  ]
+}
