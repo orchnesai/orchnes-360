@@ -3,8 +3,13 @@
 All notable changes to Orchnes 360 are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.3.1] — 2026-12-29
 ### Added
-- Root Agent Plugins v1 metadata for compatible hosts; this is a release candidate, not a marketplace listing or a claim of host-specific installation validation.
+- Root Agent Plugins v1 metadata; local GitHub Copilot CLI 1.0.129 installation and Microsoft Vally 0.20.0 lint verified for all 26 skills.
+- Native Google Antigravity manifest and 460×460 ORCHNES logo; local CLI 1.6.5 installation verified for all 26 skills, strict staged validation with no findings.
+- Free static Hugging Face Skill Explorer linking to the public skill source and generating local CLI commands.
+- Host-specific installation evidence in `docs/COMPATIBILITY.md`. No hosted marketplace acceptance or model workflow is claimed.
 ### Changed
 - Repository moved to the `orchnesai` organization: links, badges and install commands now use `github.com/orchnesai/...` (old `github.com/orchnes/...` links redirect).
 ### Fixed

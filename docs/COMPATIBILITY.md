@@ -6,6 +6,15 @@ Tools change quickly — if something here is outdated, please open an issue or 
 These skills follow the open **Agent Skills** specification (agentskills.io): a folder per skill with `SKILL.md`
 (`name` 1–64 chars `[a-z0-9-]` matching the folder, `description` ≤ 1024 chars, optional `license`). All 26 skills conform.
 
+## Native plugin installation evidence — 2026-12-29
+
+The candidate manifests have been installed in isolated homes, without invoking a model:
+
+- GitHub Copilot CLI 1.0.129: the root Agent Plugins v1 manifest was installed through a temporary local marketplace pinned to the candidate SHA; all 26 installed `SKILL.md` files matched the source. Microsoft Vally 0.20.0 passed 26/26. [Evidence](https://github.com/orchnesai/orchnes-360/pull/20#issuecomment-8185130642).
+- Google Antigravity CLI 1.6.5: a staged bundle containing `.antigravity-plugin/plugin.json`, `logo.png`, and `skills/` passed strict validation with no findings; native install and list reported all 26 skills. The full multi-tool repository has the documented warning that the native manifest takes precedence. [Evidence](https://github.com/orchnesai/orchnes-360/pull/21#issuecomment-8185392980), [official build guide](https://antigravity.google/docs/build-plugins/).
+
+These checks establish local installation and discovery, not a marketplace listing, model execution, or compatibility with every product version. The older matrix below remains dated as stated above.
+
 ## Native skills support
 
 | Tool | Project path | User path | Notes | Source |

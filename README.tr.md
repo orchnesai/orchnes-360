@@ -11,6 +11,8 @@ Birden fazla yapay zekâ aracında taşınabilir talimatlar sunar. Modelin yeten
 
 [Kurulum](#kurulum) bölümünden başlayın. Model API anahtarı gerektirmeden yerel doğrulama, kurulum ve dışa aktarma için [Rust CLI](https://github.com/orchnesai/orchnes-cli) kullanılabilir. Tekrarlanabilir geri bildirim ve küçük katkılar için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakın.
 
+Ücretsiz [Skill Explorer](https://huggingface.co/spaces/orchnes/ORCHNES-360-Skill-Explorer) ile 26 beceriyi inceleyin ve yerel kurulum komutları oluşturun (statik; model çağrısı yok).
+
 Her beceri, açık **Agent Skills** biçimine uyan bir `SKILL.md` dosyası içeren bir klasördür
 (YAML frontmatter + Markdown talimatlar). Uyumlu ajanlar önce ad ve açıklamaları yükleyip asıl talimatları gerektiğinde okuyabilir. Gerçek bağlam kullanımı ajan uygulamasına bağlıdır.
 
