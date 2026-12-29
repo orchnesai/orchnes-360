@@ -4,14 +4,15 @@
 
 [![validate](https://github.com/orchnesai/orchnes-360/actions/workflows/validate.yml/badge.svg)](https://github.com/orchnesai/orchnes-360/actions/workflows/validate.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-spec%20compliant-6f42c1)](https://agentskills.io) ![skills](https://img.shields.io/badge/skills-26-success) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/orchnesai/orchnes-360/badge)](https://scorecard.dev/viewer/?uri=github.com/orchnesai/orchnes-360)
 
-**Yapay zekâ ajanları için uçtan uca skill'ler: fikirden çalışan bir işletmeye kadar, hangi yapay zekâ aracını kullanırsan kullan.**
-Ne istediğini söylemen yeterli; ajanlar tüm yol haritasını çıkarır, işi yürütür ve senden yalnızca karar ve onay ister.
+**Yazılım geliştirme, araştırma, güvenlik ve iş süreçleri için MIT lisanslı 26 yeniden kullanılabilir Agent Skill.**
+Becerileri uyumlu bir yapay zekâ ajanıyla kullanabilirsiniz. İş akışlarını, doğrulama ve onay sınırlarını tarif ederler; bu depo barındırılan bir otonom çalışma hizmeti değildir.
 
-Yapay zekâ ajanları için taşınabilir, token tasarruflu skill'ler (beceri paketleri). MIT lisanslıdır.
+Birden fazla yapay zekâ aracında taşınabilir talimatlar sunar. Modelin yetenekleri, bağlam kullanımı ve maliyeti ajana, sağlayıcıya ve göreve bağlıdır.
 
-Her skill, açık **Agent Skills** biçimine uyan bir `SKILL.md` dosyası içeren bir klasördür
-(YAML frontmatter + Markdown talimatlar). Bir skill'e ihtiyaç duyulana kadar modelin bağlamında yalnızca
-adı ve açıklaması bulunur; bu yüzden çok sayıda skill kurmak neredeyse hiçbir maliyet getirmez.
+[Kurulum](#kurulum) bölümünden başlayın. Model API anahtarı gerektirmeden yerel doğrulama, kurulum ve dışa aktarma için [Rust CLI](https://github.com/orchnesai/orchnes-cli) kullanılabilir. Tekrarlanabilir geri bildirim ve küçük katkılar için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakın.
+
+Her beceri, açık **Agent Skills** biçimine uyan bir `SKILL.md` dosyası içeren bir klasördür
+(YAML frontmatter + Markdown talimatlar). Uyumlu ajanlar önce ad ve açıklamaları yükleyip asıl talimatları gerektiğinde okuyabilir. Gerçek bağlam kullanımı ajan uygulamasına bağlıdır.
 
 ## Skill'ler
 
