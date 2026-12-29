@@ -24,7 +24,7 @@ These checks establish local installation and discovery, not a marketplace listi
 | **Claude.ai apps** | — | upload a zip | Customize → Skills → + → Upload; folder name must match `name`; code execution must be enabled | support.claude.com (article 12512180) |
 | **Cursor** | `.agents/skills/`, `.cursor/skills/` (also reads `.claude/skills/`, `.codex/skills/`) | `~/.agents/skills/`, `~/.cursor/skills/` | `name` must match folder | cursor.com/docs/context/skills |
 | **GitHub Copilot** (cloud agent, code review, CLI, app, VS Code agent mode) | `.github/skills/`, `.agents/skills/`, `.claude/skills/` | `~/.copilot/skills/`, `~/.agents/skills/` | | docs.github.com (create skills) |
-| **Gemini CLI** | `.gemini/skills/`, `.agents/skills/` | `~/.gemini/skills/`, `~/.agents/skills/` | `gemini skills install <git-url-or-path> --consent`; ⚠ Google states Gemini CLI was replaced by "Antigravity CLI" for some user tiers on 2026-06-18 — not verified here | geminicli.com/docs/cli/skills/ |
+| **Gemini CLI** | `.gemini/skills/`, `.agents/skills/` | `~/.gemini/skills/`, `~/.agents/skills/` | `gemini skills install <git-url-or-path> --consent`; ⚠ Google states Gemini CLI was replaced by "Antigravity CLI" for some user tiers on 2026-06-18 — migration behavior was not verified; see the scoped native Antigravity CLI installation checks above | geminicli.com/docs/cli/skills/ |
 | **Windsurf (Devin Desktop)** | `.agents/skills/`, `.devin/skills/`, legacy `.windsurf/skills/` | `~/.agents/skills/`, `~/.config/devin/skills/` | | docs.devin.ai (cascade/memories) |
 | **Cline** | `.cline/skills/`, `.clinerules/skills/`, `.claude/skills/` | `~/.cline/skills/` | | docs.cline.bot/customization/skills |
 
@@ -49,5 +49,6 @@ Add `.claude/skills/` for Claude Code and Cline.
 
 ## Not verified yet
 Zed rules (docs page 404) · JetBrains Junie / AI Assistant paths · Aider and Continue AGENTS.md support · ChatGPT project/GPT knowledge limits ·
-Windsurf `trigger` frontmatter for `.windsurf/rules/` (documented for `.devin/rules/`) · Gemini CLI skill frontmatter and Antigravity CLI behaviour.
+Windsurf `trigger` frontmatter for `.windsurf/rules/` (documented for `.devin/rules/`) · Gemini CLI skill frontmatter and migration behavior from legacy Gemini CLI to Antigravity CLI · Antigravity model activation and hosted marketplace installation.
+The Antigravity CLI 1.6.5 local installation and discovery checks above are verified; these remaining items are separate, untested scopes.
 Contributions with official sources are welcome.
