@@ -22,12 +22,16 @@ gh() {
       cat >/dev/null
       if [ "$CASE" = reject ]; then printf '%s\n' '{"message":"fixture rejection"}' >&2; return 1; fi ;;
     "api orgs/orchnesai/code-security/configurations/defaults --jq "*)
+      if [ "$CASE" = multiple_default_ids ]; then if [[ "$*" == *'[0]'* ]]; then printf '%s\n' 17; else printf '%s\n' 17 18; fi; return 0; fi
+      if [ "$CASE" = multiple_named_ids ] || [ "$CASE" = later_page ]; then return 0; fi
       if [ "$CASE" = invalid_default_id ]; then printf '%s\n' unexpected; return 0; fi
       if [ "$CASE" = invalid_named_id ]; then return 0; fi
       if [ "$CASE" = configlookup ]; then printf '%s\n' 77; return 1; fi
       if [ "$CASE" != config ]; then printf '%s\n' 17; fi ;;
     "api orgs/orchnesai/code-security/configurations --jq "*)
-      if [ "$CASE" = invalid_named_id ]; then printf '%s\n' unexpected; fi ;;
+      if [ "$CASE" = invalid_named_id ]; then printf '%s\n' unexpected; fi
+      if [ "$CASE" = multiple_named_ids ]; then if [[ "$*" == *'[0]'* ]]; then printf '%s\n' 19; else printf '%s\n' 19 20; fi; fi
+      if [ "$CASE" = later_page ] && [[ "$*" == *--paginate* ]]; then printf '%s\n' 19; fi ;;
     "api --method POST orgs/orchnesai/code-security/configurations --input -"*)
       cat >/dev/null; printf '%s\n' '{"id":77,"message":"fixture rejected"}'; return 1 ;;
     "api repos/orchnesai/.github --silent")
@@ -131,6 +135,22 @@ class BootstrapTests(unittest.TestCase):
                 self.assertNotEqual(r.returncode, 0)
                 self.assertFalse(any("--method POST orgs/orchnesai/code-security/configurations --input" in x
                                      for x in r.requests))
+
+    def test_complete_configuration_lookup_finds_existing_later_page(self):
+        r = self.simulate("later_page")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("already exists (id 19)", r.stdout)
+        self.assertFalse(any("--method POST orgs/orchnesai/code-security/configurations --input" in x for x in r.requests))
+        reads = [x for x in r.requests if x.startswith("api orgs/orchnesai/code-security/configurations")]
+        self.assertTrue(all("--paginate" in x for x in reads))
+
+    def test_multiple_configuration_identities_require_reconciliation(self):
+        for case in ("multiple_default_ids", "multiple_named_ids"):
+            with self.subTest(case=case):
+                r = self.simulate(case)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertFalse(any("--method POST orgs/orchnesai/code-security/configurations/" in x or
+                                     "--method POST orgs/orchnesai/code-security/configurations --input" in x for x in r.requests))
 
     def test_successful_stub_returns_zero(self):
         r = self.simulate("success")

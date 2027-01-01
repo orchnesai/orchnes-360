@@ -69,9 +69,10 @@ json PUT "orgs/$ORG/actions/permissions/workflow" "Workflow token: read-only, ca
 CFG_NAME="Orchnes secure defaults"
 is_id() { [[ "$1" =~ ^[0-9]+$ ]]; }
 # Reuse the organization's current default configuration if there is one (for example one made in
-# the web UI); otherwise look for ours by name; otherwise create it.
+# the web UI); otherwise look for ours by name across all pages. Multiple or
+# malformed identities require explicit reconciliation, never select the first.
 if ! cfg_id=$(gh api "orgs/$ORG/code-security/configurations/defaults" \
-           --jq '[.[] | select(.configuration.target_type=="organization") | .configuration.id][0] // empty' 2>/dev/null); then
+           --jq '.[] | select(.configuration.target_type=="organization") | .configuration.id' --paginate 2>/dev/null); then
   fail "read code security default configuration; do not guess" ""
   cfg_id=""
 elif is_id "$cfg_id"; then
@@ -80,7 +81,7 @@ elif [ -n "$cfg_id" ]; then
   fail "unrecognized default configuration identity; reconcile before creating" ""
   cfg_id=""
 else
-  if ! cfg_id=$(gh api "orgs/$ORG/code-security/configurations" --jq "[.[] | select(.name==\"$CFG_NAME\") | .id][0] // empty" 2>/dev/null); then
+  if ! cfg_id=$(gh api "orgs/$ORG/code-security/configurations" --jq ".[] | select(.name==\"$CFG_NAME\") | .id" --paginate 2>/dev/null); then
     fail "read existing code security configuration; do not create duplicates" ""
     cfg_id=""
   elif is_id "$cfg_id"; then
