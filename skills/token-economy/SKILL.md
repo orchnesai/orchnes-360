@@ -19,7 +19,7 @@ Every token in context is paid for on every later turn. Spend early tokens to av
 - Persist durable facts (build commands, architecture notes, decisions) in a memory/notes file so future sessions don't rediscover them.
 
 ## 3. Shrink tool output
-- Pipe long output through filters: `| tail -n 40`, `| grep -E "FAIL|Error"`, `--quiet`, `--json | jq '<field>'`.
+- Filter already captured long output or use quiet flags. For tests and builds, retain the producer exit status separately from the filter; use the tested `references/recipes.md` Bash recipe. A successful filter is not a successful test.
 - Run only the relevant test subset during iteration; the full suite once at the end.
 - When output is long, keep only the error signature + the minimal context.
 
