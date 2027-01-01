@@ -11,6 +11,9 @@ from pathlib import Path
 import re
 import sys
 
+from validate import (bounded_regular_bytes, check, parse_frontmatter,
+                      repository_path, skill_paths, source_bytes)
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = re.compile(r"^## ([A-Z]+\d+) — (.+)$", re.MULTILINE)
 RUBRIC = re.compile(r"^- \[ \] (.+)$", re.MULTILINE)
@@ -20,23 +23,24 @@ MAX_JSON = 4 * 1024 * 1024
 
 def load_catalog(root):
     """Parse all scenario and rubric headings; retain only source identities."""
-    paths = sorted((root / "skills").glob("*/SKILL.md"))
-    if not paths:
-        raise ValueError("no skill files")
-    skill_names = {p.parent.name for p in paths}
-    eval_paths = {p.stem for p in (root / "evals").glob("*.md")
+    root = root.absolute()
+    paths = skill_paths(root)
+    skill_names = {p.name for p in paths}
+    eval_dir = repository_path(root, "evals", directory=True)
+    eval_paths = {p.stem for p in eval_dir.glob("*.md")
                   if p.name != "README.md"}
     if skill_names != eval_paths:
         raise ValueError("catalog coverage mismatch between skills and evals")
     catalog = {}
     for path in paths:
-        skill = path.parent.name
-        source = path.read_bytes()
-        if not re.search(r"^name: " + re.escape(skill) + r"$",
-                         source.decode("utf-8"), re.MULTILINE):
+        skill = path.name
+        if check(path, root=root):
+            raise ValueError(f"invalid skill contract: {skill}")
+        source = source_bytes(root, path.relative_to(root) / "SKILL.md")
+        if parse_frontmatter(source.decode("utf-8")).get("name") != skill:
             raise ValueError(f"skill frontmatter identity mismatch: {skill}")
-        evaluation = (root / "evals" / f"{skill}.md").read_bytes()
-        doc = evaluation.decode("utf-8")
+        evaluation = source_bytes(root, Path("evals") / f"{skill}.md")
+        doc = evaluation.decode("utf-8").replace("\r\n", "\n")
         if not doc.startswith(f"# Evals: {skill}\n"):
             raise ValueError(f"eval title mismatch: {skill}")
         headings = list(HEADER.finditer(doc))
@@ -62,10 +66,7 @@ def load_catalog(root):
 
 
 def read_json(path):
-    with path.open("rb") as stream:
-        raw = stream.read(MAX_JSON + 1)
-    if len(raw) > MAX_JSON:
-        raise ValueError("JSON input too large")
+    raw = bounded_regular_bytes(path, MAX_JSON)
 
     def no_duplicates(pairs):
         result = {}
@@ -75,7 +76,10 @@ def read_json(path):
             result[key] = value
         return result
 
-    return json.loads(raw, object_pairs_hook=no_duplicates)
+    def reject_constant(_):
+        raise ValueError("nonstandard JSON numeric constant")
+
+    return json.loads(raw, object_pairs_hook=no_duplicates, parse_constant=reject_constant)
 
 
 def validate_observation(obs, skills):
@@ -227,15 +231,15 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         catalog = load_catalog(ROOT)
-        fixtures = read_json(ROOT / "evals" / "fixtures.json")
+        fixtures = read_json(repository_path(ROOT, Path("evals/fixtures.json")))
         validate_fixtures(catalog, fixtures)
         observed = read_json(args.observations) if args.observations else None
         if args.observations and observed is None:
             raise ValueError("observations must be an array")
         report = evaluate(catalog, fixtures, observed)
-    except (OSError, ValueError, TypeError, re.error) as exc:
+    except (OSError, ValueError, TypeError, RecursionError, re.error) as exc:
         # JSONDecodeError may include literal property names; avoid printing input.
-        if isinstance(exc, (OSError, json.JSONDecodeError, TypeError)):
+        if isinstance(exc, (OSError, json.JSONDecodeError, TypeError, RecursionError)):
             print("ERROR invalid or unreadable evaluation input", file=sys.stderr)
         else:
             print(f"ERROR {exc}", file=sys.stderr)

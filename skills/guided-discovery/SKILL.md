@@ -47,7 +47,7 @@ Rules:
 
 ## 3. Then drive
 1. Record the map and decisions in memory (`state.md` = map as a checklist, `decisions.md` = choices).
-2. Work through components in order. For each, give the **component card** (below), do the AI-doable parts, and request only the approvals/credentials needed.
+2. Work through components in order. For each, give the **component card** (below), do the AI-doable parts, and request only the approvals and secure connection actions needed (never secret values in chat).
 3. If the user doesn't answer a decision, proceed with the default and say so.
 4. After each component: tick it in `state.md`, show progress in one line (`4/11 done — next: payments`), continue.
 

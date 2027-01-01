@@ -9,9 +9,9 @@ Defensive review of code the user owns or is authorized to assess. Report findin
 | Dependencies | npm audit, pip-audit, govulncheck, cargo audit, osv-scanner, Trivy |
 | Static analysis | Semgrep, CodeQL, Bandit, gosec, Brakeman |
 | Containers / IaC | Trivy, Checkov, hadolint |
-Fallback secret grep: `rg -n -i '(api[_-]?key|secret|password|token|private[_-]?key)\s*[:=]\s*["\x27][^"\x27]{8,}'`
+Fallback secret grep: `rg -n -i --with-filename --only-matching --replace '[REDACTED candidate]' '(api[_-]?key|secret|password|token|private[_-]?key)\s*[:=]\s*["\x27][^"\x27]{8,}'`
 and look for committed `.env`, `*.pem`, `id_rsa`, credentials JSON.
-Verify each tool hit manually — report confirmed issues, not raw scanner output.
+The grep emits locations and a fixed redaction marker, never the matched value or surrounding line. Configure other scanners to redact before reading/sharing output; do not paste raw secret-bearing findings. Verify candidates in the authorized environment — report confirmed issues, not raw scanner output. A no-match result is not proof of absence.
 
 ## 2. Manual review: follow untrusted input (source → sink)
 Sources: HTTP params/body/headers, files, uploads, env, queue messages, DB data from users, CLI args, device input.

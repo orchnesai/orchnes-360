@@ -18,7 +18,7 @@ python -m unittest discover -s tests -v
 - Catalog consistency: all skill folders, their SKILL.md identities, all
   existing scenario headings, and their rubric bullets are read from source.
   The output includes source SHA-256 digests per selected skill and exact
-  rubric provenance. Missing skill/scenario pairs and stale rubric links fail.
+  rubric provenance. Missing skill/scenario pairs, unsafe source paths, malformed repository-local frontmatter and stale rubric links fail. The validator intentionally supports a narrow one-line string + simple metadata YAML subset; it does not claim to parse arbitrary YAML.
 - Checker controls: one representative scenario per skill has a deliberately
   hand-authored good answer, bad answer, and missing-selection counterexample.
   The checker examines required/forbidden text patterns and the supplied skill
@@ -54,7 +54,7 @@ Use your own authorized runner offline or with your separately approved
 service, not this script. Load the exact skill, issue the scenario prompt and
 setup from the original Markdown, record the actual observed skill selection
 from that runner's trace (not a guess from the answer text), and redact any
-sensitive information before creating an observations file. The checker
+sensitive information before creating an observations file. Use a regular JSON input file (not a link or pipe). The checker
 accepts a JSON array with exactly one record for each of the skill/scenario
 pairs in `fixtures.json`, e.g. an illustrative single record (not a complete
 file):
