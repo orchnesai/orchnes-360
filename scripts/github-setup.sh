@@ -23,7 +23,10 @@ REPOS=(orchnes-360 orchnes-cli)
 
 command -v gh >/dev/null || { echo "GitHub CLI (gh) is not installed: https://cli.github.com"; exit 1; }
 login=$(gh api user --jq .login)
-role=$(gh api "orgs/$ORG/memberships/$login" --jq .role 2>/dev/null || true)
+if ! role=$(gh api "orgs/$ORG/memberships/$login" --jq .role 2>/dev/null); then
+  echo "Unable to verify organization owner role; no changes made." >&2
+  exit 1
+fi
 [ "$role" = "admin" ] || { echo "'$login' is not an owner of $ORG. Run: gh auth login (choose the owner account)"; exit 1; }
 scopes=$(gh api -i user 2>/dev/null | tr -d '\r' | sed -n 's/^[Xx]-[Oo][Aa]uth-[Ss]copes: //p')
 # Classic/OAuth tokens list their scopes; fine-grained tokens send none, so only check when present.
@@ -32,10 +35,11 @@ case ", $scopes," in
   *) echo "The gh token lacks the admin:org scope (has: $scopes). Run: gh auth refresh -h github.com -s admin:org"; exit 1 ;;
 esac
 
+failures=0
 ok()   { echo "  ✔ $1"; }
 warn() { echo "  ⚠ $1"; }
 # On failure, show GitHub's own error message so the cause is visible (missing scope, plan, typo...).
-fail() { warn "$1 (failed — set it in the web UI)"; [ -n "$2" ] && printf '%s\n' "$2" | grep -E '"message"|^gh:' | sed 's/^/      /' || true; }
+fail() { failures=$((failures + 1)); warn "$1 (failed — review before retrying)"; [ -n "$2" ] && printf '%s\n' "$2" | grep -E '"message"|^gh:' | sed 's/^/      /' || true; }
 put()  { local err; err=$(gh api --method PUT "$1" 2>&1 >/dev/null) && ok "$2" || fail "$2" "$err"; }
 json() { local body err; body=$(cat); err=$(gh api --method "$1" "$2" --input - <<<"$body" 2>&1 >/dev/null) && ok "$3" || fail "$3" "$err"; }
 
@@ -65,16 +69,19 @@ json PUT "orgs/$ORG/actions/permissions/workflow" "Workflow token: read-only, ca
 # purpose: each repo runs its own CodeQL workflow, and default setup would conflict with it.
 CFG_NAME="Orchnes secure defaults"
 is_id() { [[ "$1" =~ ^[0-9]+$ ]]; }
-json_id() { grep -o '"id": *[0-9]*' <<<"$1" | head -1 | grep -o '[0-9]*$' || true; }
 # Reuse the organization's current default configuration if there is one (for example one made in
 # the web UI); otherwise look for ours by name; otherwise create it.
-cfg_id=$(gh api "orgs/$ORG/code-security/configurations/defaults" \
-           --jq '[.[] | select(.configuration.target_type=="organization") | .configuration.id][0] // empty' 2>/dev/null || true)
-if is_id "$cfg_id"; then
+if ! cfg_id=$(gh api "orgs/$ORG/code-security/configurations/defaults" \
+           --jq '[.[] | select(.configuration.target_type=="organization") | .configuration.id][0] // empty' 2>/dev/null); then
+  fail "read code security default configuration; do not guess" ""
+  cfg_id=""
+elif is_id "$cfg_id"; then
   ok "code security: reusing the organization's default configuration (id $cfg_id)"
 else
-  cfg_id=$(gh api "orgs/$ORG/code-security/configurations" --jq ".[] | select(.name==\"$CFG_NAME\") | .id" 2>/dev/null | head -1 || true)
-  if is_id "$cfg_id"; then
+  if ! cfg_id=$(gh api "orgs/$ORG/code-security/configurations" --jq "[.[] | select(.name==\"$CFG_NAME\") | .id][0] // empty" 2>/dev/null); then
+    fail "read existing code security configuration; do not create duplicates" ""
+    cfg_id=""
+  elif is_id "$cfg_id"; then
     ok "code security configuration '$CFG_NAME' already exists (id $cfg_id)"
   else
     base='"name": "'"$CFG_NAME"'", "description": "Dependabot, secret scanning + push protection, private vulnerability reporting",
@@ -82,16 +89,17 @@ else
           "secret_scanning": "enabled", "secret_scanning_push_protection": "enabled",
           "private_vulnerability_reporting": "enabled", "code_scanning_default_setup": "not_set", "enforcement": "enforced"'
     # Try with the extra secret-scanning checks first; fall back if the plan does not offer them.
-    # Only a numeric id counts as success: on an HTTP error gh still prints the error body to stdout.
-    out=$(gh api --method POST "orgs/$ORG/code-security/configurations" --input - 2>&1 <<<"{$base,
-               \"secret_scanning_validity_checks\": \"enabled\", \"secret_scanning_non_provider_patterns\": \"enabled\"}" || true)
-    cfg_id=$(json_id "$out")
-    if ! is_id "$cfg_id"; then
-      out=$(gh api --method POST "orgs/$ORG/code-security/configurations" --input - 2>&1 <<<"{$base}" || true)
-      cfg_id=$(json_id "$out")
+    # Require a successful HTTP/CLI exit *and* a numeric .id. Error bodies
+    # can contain unrelated ids; never interpret those as created resources.
+    if out=$(gh api --method POST "orgs/$ORG/code-security/configurations" --input - --jq .id 2>&1 <<<"{$base,
+               \"secret_scanning_validity_checks\": \"enabled\", \"secret_scanning_non_provider_patterns\": \"enabled\"}") && is_id "$out"; then
+      cfg_id=$out
+    elif out=$(gh api --method POST "orgs/$ORG/code-security/configurations" --input - --jq .id 2>&1 <<<"{$base}") && is_id "$out"; then
+      cfg_id=$out
+    else
+      fail "code security configuration '$CFG_NAME'" "$out"; cfg_id=""
     fi
-    if is_id "$cfg_id"; then ok "code security configuration '$CFG_NAME' created (id $cfg_id)"
-    else fail "code security configuration '$CFG_NAME'" "$out"; cfg_id=""; fi
+    if is_id "$cfg_id"; then ok "code security configuration '$CFG_NAME' created (id $cfg_id)"; fi
   fi
 fi
 
@@ -130,7 +138,7 @@ if [ -n "$sha" ]; then
   ok "existing profile README preserved (update through its normal review flow)"
 else
   gh api --method PUT "repos/$ORG/.github/contents/profile/README.md" -f message="Add profile README" \
-    -f content="$content" --silent 2>/dev/null && ok "profile README added" || warn "profile README (failed)"
+    -f content="$content" --silent 2>/dev/null && ok "profile README added" || fail "profile README" ""
 fi
 
 # ---------------------------------------------------------------- 3. move repositories
@@ -140,12 +148,21 @@ for repo in "${REPOS[@]}"; do
     ok "$repo already in $ORG"; continue
   fi
   if gh api --method POST "repos/$OLD_OWNER/$repo/transfer" -f new_owner="$ORG" --silent 2>/dev/null; then
+    confirmed=false
     for _ in $(seq 1 30); do
-      gh api "repos/$ORG/$repo" --jq .owner.login 2>/dev/null | grep -qx "$ORG" && break; sleep 2
+      if gh api "repos/$ORG/$repo" --jq .owner.login 2>/dev/null | grep -qx "$ORG"; then
+        confirmed=true
+        break
+      fi
+      sleep 2
     done
-    ok "$OLD_OWNER/$repo → $ORG/$repo (old links redirect; do not create a new $OLD_OWNER/$repo)"
+    if [ "$confirmed" = true ]; then
+      ok "$OLD_OWNER/$repo → $ORG/$repo (old links redirect; do not create a new $OLD_OWNER/$repo)"
+    else
+      fail "transfer of $repo: owner read-back did not confirm the request" ""
+    fi
   else
-    warn "transfer of $repo failed — Settings → General → Danger Zone → Transfer"
+    fail "transfer of $repo" ""
   fi
 done
 
@@ -213,7 +230,11 @@ configure orchnes-cli \
   check
 
 echo
-echo "Done. Still manual (web UI only):"
+if [ "$failures" -ne 0 ]; then
+  printf 'Incomplete: %s operation(s) failed. Earlier operations may have applied; inspect actual settings before retrying.\n' "$failures" >&2
+  exit 1
+fi
+echo "Requested API operations reported success. Still manual (web UI only):"
 echo "  • Account $login: Settings → Password and authentication → enable 2FA"
 echo "  • Then org $ORG: Settings → Authentication security → Require two-factor authentication"
 echo "  • Claude GitHub app: give it access to the $ORG repositories (github.com/organizations/$ORG/settings/installations)"

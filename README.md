@@ -42,7 +42,7 @@ Expected: **26 skills checked, 0 errors**, and one installed skill with its refe
 
 | Skill | What it does |
 |---|---|
-| [`agent-behavior`](skills/agent-behavior/SKILL.md) | Baseline for every session: short, evidence-backed, human answers; no false "done", no loops, no restarting; ask only for secrets, approvals and real decisions. |
+| [`agent-behavior`](skills/agent-behavior/SKILL.md) | Baseline for every session: short, evidence-backed, human answers; no false "done", no loops, no restarting; ask only for secure connection actions, approvals and real decisions. |
 | [`agent-orchestra`](skills/agent-orchestra/SKILL.md) | Run a team of agents: a top model decomposes, routes each task to the cheapest capable (free/local first) model, reviews against contracts, rejects bloat, teaches with playbooks, logs decisions and cost. |
 | [`ai-integration`](skills/ai-integration/SKILL.md) | AI inside a product: model choice (LLM/SLM, hosted/local), RAG + tools so it knows the platform, scope guard and injection defence, one agent per job with a supervisor, lawful customer analytics, evals and monitoring. |
 | [`analysis`](skills/analysis/SKILL.md) | Reproducible data analysis with honest uncertainty: business KPIs, cohorts and forecasts; stocks, crypto and health data with sourced context, risk warnings and no advice/diagnosis. |
@@ -79,10 +79,33 @@ Full, sourced matrix: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) (verified 2
 
 ### Quickest: one folder for most agents
 Copy the skill folders into **`.agents/skills/`** — read by **OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and Windsurf**:
-```bash
-git clone https://github.com/orchnesai/orchnes-360
-mkdir -p .agents/skills && cp -r orchnes-360/skills/* .agents/skills/
+```sh
+(
+  set -eu
+  git clone https://github.com/orchnesai/orchnes-360
+  for dir in .agents .agents/skills; do
+    if [ -L "$dir" ] || { [ -e "$dir" ] && [ ! -d "$dir" ]; }; then
+      printf 'Unsafe install directory: %s\n' "$dir" >&2
+      exit 1
+    fi
+  done
+  for skill in orchnes-360/skills/*; do
+    [ -d "$skill" ] && [ ! -L "$skill" ] || exit 1
+    dest=".agents/skills/${skill##*/}"
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+      printf 'Already exists; no overwrite: %s\n' "$dest" >&2
+      exit 1
+    fi
+  done
+  mkdir -p .agents/skills
+  for skill in orchnes-360/skills/*; do
+    dest=".agents/skills/${skill##*/}"
+    mkdir "$dest"
+    cp -R "$skill/." "$dest/"
+  done
+)
 ```
+Existing skill directories are intentionally never overwritten; if one already exists, inspect it and use the CLI's explicit update flow instead. The script checks all conflicts before copying; an interrupted or failed copy may leave only newly created partial directories for manual inspection.
 For all your projects use `~/.agents/skills/` instead.
 
 ### Claude Code

@@ -22,7 +22,7 @@ Her beceri, açık **Agent Skills** biçimine uyan bir `SKILL.md` dosyası içer
 
 | Skill | Ne yapar |
 |---|---|
-| [`agent-behavior`](skills/agent-behavior/SKILL.md) | Her oturum için temel davranış: kısa, kanıta dayalı, insan gibi yanıtlar; yanlış "bitti" bildirimi yok, döngü yok, baştan başlama yok; yalnızca gizli bilgi, onay ve gerçek kararlar için soru sorar. |
+| [`agent-behavior`](skills/agent-behavior/SKILL.md) | Her oturum için temel davranış: kısa, kanıta dayalı, insan gibi yanıtlar; yanlış "bitti" bildirimi yok, döngü yok, baştan başlama yok; yalnızca güvenli bağlantı/giriş işlemleri, onay ve gerçek kararlar için soru sorar. Sohbette gizli değer istemez. |
 | [`agent-orchestra`](skills/agent-orchestra/SKILL.md) | Bir ajan ekibini yönetir: üst düzey model işi parçalara ayırır, her görevi yetenekli en ucuz modele (önce ücretsiz/yerel) yönlendirir, sonuçları sözleşmelere göre inceler, gereksiz kodu reddeder, playbook'larla öğretir, kararları ve maliyeti kaydeder. |
 | [`ai-integration`](skills/ai-integration/SKILL.md) | Ürünün içinde yapay zekâ: model seçimi (LLM/SLM, bulut/yerel), platformu tanıması için RAG + araçlar, kapsam sınırı ve prompt injection savunması, her iş için bir ajan ve bir süpervizör, yasal müşteri analitiği, eval'ler ve izleme. |
 | [`analysis`](skills/analysis/SKILL.md) | Belirsizliği dürüstçe gösteren, tekrarlanabilir veri analizi: iş KPI'ları, kohortlar ve tahminler; hisse senedi, kripto ve sağlık verileri için kaynaklı bağlam ve risk uyarıları; tavsiye veya teşhis yok. |
@@ -59,10 +59,33 @@ Kaynaklı ve tam uyumluluk tablosu: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.m
 
 ### En kolayı: çoğu ajan için tek klasör
 Skill klasörleri **`.agents/skills/`** altına kopyalanır. Bu klasörü **OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI ve Windsurf** okur:
-```bash
-git clone https://github.com/orchnesai/orchnes-360
-mkdir -p .agents/skills && cp -r orchnes-360/skills/* .agents/skills/
+```sh
+(
+  set -eu
+  git clone https://github.com/orchnesai/orchnes-360
+  for dir in .agents .agents/skills; do
+    if [ -L "$dir" ] || { [ -e "$dir" ] && [ ! -d "$dir" ]; }; then
+      printf 'Unsafe install directory: %s\n' "$dir" >&2
+      exit 1
+    fi
+  done
+  for skill in orchnes-360/skills/*; do
+    [ -d "$skill" ] && [ ! -L "$skill" ] || exit 1
+    dest=".agents/skills/${skill##*/}"
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+      printf 'Already exists; no overwrite: %s\n' "$dest" >&2
+      exit 1
+    fi
+  done
+  mkdir -p .agents/skills
+  for skill in orchnes-360/skills/*; do
+    dest=".agents/skills/${skill##*/}"
+    mkdir "$dest"
+    cp -R "$skill/." "$dest/"
+  done
+)
 ```
+Mevcut beceri klasörlerinin üzerine yazılmaz. Bir klasör zaten varsa inceleyin ve belirgin güncelleme akışı için CLI kullanın. Betik kopyalamadan önce tüm çakışmaları kontrol eder; kesilen veya başarısız kopyalama yalnızca yeni oluşturulan eksik klasörler bırakabilir, bunları elle inceleyin.
 Tüm projelerde kullanmak için bunun yerine `~/.agents/skills/` kullanılır.
 
 ### Claude Code
@@ -101,7 +124,7 @@ Skill klasörü zip'lenip (klasör adı = skill adı) yüklenir: Customize → S
 4. **Sağlayıcıdan bağımsız.** Belirli bir model veya araca bağımlılık yok; araca özgü notlar `references/` içinde.
 
 ## Katkıda bulunma
-Ayrıntılar [CONTRIBUTING.md](CONTRIBUTING.md) (İngilizce) dosyasında; ayrıca [davranış kuralları](CODE_OF_CONDUCT.md), [güvenlik politikası](SECURITY.md) ve [değişiklik günlüğü](CHANGELOG.md) (İngilizce). PR açmadan önce `python scripts/validate.py` çalıştırılmalıdır.
+Ayrıntılar [CONTRIBUTING.md](CONTRIBUTING.md) (İngilizce) dosyasında; ayrıca [davranış kuralları](CODE_OF_CONDUCT.md), [güvenlik politikası](SECURITY.md) ve [değişiklik günlüğü](CHANGELOG.md) (İngilizce). PR açmadan önce `python scripts/validate.py`, `python scripts/evaluate_skills.py` ve `python -m unittest discover -s tests -v` çalıştırılmalıdır. [Çevrimdışı değerlendirme ve sınırları](evals/README.md) (İngilizce).
 
 ## Lisans
 [MIT](LICENSE) (İngilizce) © Ömer Faruk Alibal · [Orchnes](https://github.com/orchnesai)
