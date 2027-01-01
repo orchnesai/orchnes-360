@@ -6,8 +6,8 @@
 # release/security settings before any explicitly approved administrative execution.
 # What it does:
 #   1. Organization profile, member defaults, Actions policy, code security defaults
-#   2. Organization profile README (orchnesai/.github -> profile/README.md)
-#   3. Moves orchnes/orchnes-360 and orchnes/orchnes-cli into orchnesai (old links redirect)
+#   2. Verifies existing organization profile repository and README; use the normal review flow for creation.
+#   3. Verifies destination repository ownership; transfers require separate review.
 #   4. Repository settings: features, merge rules, security, Actions, "Protect main" ruleset, topics
 #
 # Run on your own computer, signed in as the account that owns the organization:
@@ -18,7 +18,6 @@
 set -euo pipefail
 
 ORG=orchnesai
-OLD_OWNER=orchnes
 REPOS=(orchnes-360 orchnes-cli)
 
 command -v gh >/dev/null || { echo "GitHub CLI (gh) is not installed: https://cli.github.com"; exit 1; }
@@ -77,27 +76,30 @@ if ! cfg_id=$(gh api "orgs/$ORG/code-security/configurations/defaults" \
   cfg_id=""
 elif is_id "$cfg_id"; then
   ok "code security: reusing the organization's default configuration (id $cfg_id)"
+elif [ -n "$cfg_id" ]; then
+  fail "unrecognized default configuration identity; reconcile before creating" ""
+  cfg_id=""
 else
   if ! cfg_id=$(gh api "orgs/$ORG/code-security/configurations" --jq "[.[] | select(.name==\"$CFG_NAME\") | .id][0] // empty" 2>/dev/null); then
     fail "read existing code security configuration; do not create duplicates" ""
     cfg_id=""
   elif is_id "$cfg_id"; then
     ok "code security configuration '$CFG_NAME' already exists (id $cfg_id)"
+  elif [ -n "$cfg_id" ]; then
+    fail "unrecognized configuration identity; reconcile before creating" ""
+    cfg_id=""
   else
     base='"name": "'"$CFG_NAME"'", "description": "Dependabot, secret scanning + push protection, private vulnerability reporting",
           "dependency_graph": "enabled", "dependabot_alerts": "enabled", "dependabot_security_updates": "enabled",
           "secret_scanning": "enabled", "secret_scanning_push_protection": "enabled",
-          "private_vulnerability_reporting": "enabled", "code_scanning_default_setup": "not_set", "enforcement": "enforced"'
-    # Try with the extra secret-scanning checks first; fall back if the plan does not offer them.
-    # Require a successful HTTP/CLI exit *and* a numeric .id. Error bodies
-    # can contain unrelated ids; never interpret those as created resources.
-    if out=$(gh api --method POST "orgs/$ORG/code-security/configurations" --input - --jq .id 2>&1 <<<"{$base,
-               \"secret_scanning_validity_checks\": \"enabled\", \"secret_scanning_non_provider_patterns\": \"enabled\"}") && is_id "$out"; then
-      cfg_id=$out
-    elif out=$(gh api --method POST "orgs/$ORG/code-security/configurations" --input - --jq .id 2>&1 <<<"{$base}") && is_id "$out"; then
+          "private_vulnerability_reporting": "enabled", "code_scanning_default_setup": "not_set", "enforcement": "enforced",
+          "secret_scanning_validity_checks": "enabled", "secret_scanning_non_provider_patterns": "enabled"'
+    # One create attempt only. An uncertain response does not prove absence.
+    # Reconcile actual provider state before explicitly retrying with another payload.
+    if out=$(gh api --method POST "orgs/$ORG/code-security/configurations" --input - --jq .id 2>&1 <<<"{$base}") && is_id "$out"; then
       cfg_id=$out
     else
-      fail "code security configuration '$CFG_NAME'" "$out"; cfg_id=""
+      fail "code security configuration '$CFG_NAME'; reconcile actual provider state" "$out"; cfg_id=""
     fi
     if is_id "$cfg_id"; then ok "code security configuration '$CFG_NAME' created (id $cfg_id)"; fi
   fi
@@ -105,64 +107,37 @@ fi
 
 # ---------------------------------------------------------------- 2. profile README
 echo "== profile README ($ORG/.github)"
-if ! gh api "repos/$ORG/.github" --silent 2>/dev/null; then
-  json POST "orgs/$ORG/repos" "repository $ORG/.github" \
-    <<<'{"name": ".github", "description": "Organization profile and default community files", "visibility": "public", "auto_init": true, "has_wiki": false, "has_projects": false}'
-  sleep 3
-fi
-readme=$(cat <<'MD'
-## Orchnes 360
-
-Open-source **Agent Skills** for software development, research, security and business workflows.
-The skills describe reusable procedures and approval boundaries for compatible agents, including Claude Code, Codex, Cursor, Copilot and Gemini CLI. They are not a hosted autonomous service.
-
-[![Website](https://img.shields.io/badge/web-orchnes.com-111111)](https://orchnes.com)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-orchnes-0A66C2)](https://www.linkedin.com/company/orchnes)
-[![Instagram](https://img.shields.io/badge/Instagram-orchnesai-E4405F)](https://www.instagram.com/orchnesai)
-
-| Repository | What it is |
-|---|---|
-| [**orchnes-360**](https://github.com/orchnesai/orchnes-360) | 26 skills: planning, software engineering, security, infrastructure, company setup, commerce, growth, research, analysis, daily assistant |
-| [**orchnes-cli**](https://github.com/orchnesai/orchnes-cli) | Rust CLI: validate, install and export skills to nine formats, route tasks to model tiers, and call supported OpenAI-compatible or Anthropic models |
-
-**Get started:** see the [installation guide](https://github.com/orchnesai/orchnes-360#install) for your tool, or [try the CLI locally without a model API key](https://github.com/orchnesai/orchnes-cli#first-run-a-portable-skill-no-api-key). The CLI and skills are MIT-licensed; external model providers may charge for inference.
-
-**Principles:** short and evidence-based answers, no false "done", human approval for irreversible steps, lowest-cost option first.
-
-MIT licensed · [Contributing](https://github.com/orchnesai/.github/blob/main/CONTRIBUTING.md) · [Security](https://github.com/orchnesai/.github/blob/main/SECURITY.md) · [Support](https://github.com/orchnesai/.github/blob/main/SUPPORT.md)
-MD
-)
-sha=$(gh api "repos/$ORG/.github/contents/profile/README.md" --jq .sha 2>/dev/null || true)
-content=$(printf '%s\n' "$readme" | base64 | tr -d '\n')
-if [ -n "$sha" ]; then
-  ok "existing profile README preserved (update through its normal review flow)"
+profile_ready=false
+if gh api "repos/$ORG/.github" --silent 2>/dev/null; then
+  profile_ready=true
 else
-  gh api --method PUT "repos/$ORG/.github/contents/profile/README.md" -f message="Add profile README" \
-    -f content="$content" --silent 2>/dev/null && ok "profile README added" || fail "profile README" ""
+  fail "profile repository not verified; prepare or reconcile it separately" ""
+fi
+if [ "$profile_ready" = true ]; then
+  if ! sha=$(gh api "repos/$ORG/.github/contents/profile/README.md" --jq .sha 2>/dev/null); then
+    fail "profile README not verified; use its normal review flow" ""
+  elif [ -n "$sha" ] && [ "$sha" != null ]; then
+    ok "existing profile README preserved (update through its normal review flow)"
+  else
+    fail "profile README lookup returned no identity; use its normal review flow" ""
+  fi
 fi
 
 # ---------------------------------------------------------------- 3. move repositories
-echo "== move repositories into $ORG"
+echo "== verify repository ownership in $ORG"
+declare -A ready_repos=()
 for repo in "${REPOS[@]}"; do
-  if gh api "repos/$ORG/$repo" --jq .owner.login 2>/dev/null | grep -qx "$ORG"; then
-    ok "$repo already in $ORG"; continue
+  if ! owner=$(gh api "repos/$ORG/$repo" --jq .owner.login 2>/dev/null); then
+    fail "destination owner for $repo not verified; reconcile transfer separately" ""
+    continue
   fi
-  if gh api --method POST "repos/$OLD_OWNER/$repo/transfer" -f new_owner="$ORG" --silent 2>/dev/null; then
-    confirmed=false
-    for _ in $(seq 1 30); do
-      if gh api "repos/$ORG/$repo" --jq .owner.login 2>/dev/null | grep -qx "$ORG"; then
-        confirmed=true
-        break
-      fi
-      sleep 2
-    done
-    if [ "$confirmed" = true ]; then
-      ok "$OLD_OWNER/$repo → $ORG/$repo (old links redirect; do not create a new $OLD_OWNER/$repo)"
-    else
-      fail "transfer of $repo: owner read-back did not confirm the request" ""
-    fi
+  if [ "$owner" = "$ORG" ]; then
+    ready_repos[$repo]=true
+    ok "$repo already in $ORG"
   else
-    fail "transfer of $repo" ""
+    # A different owner, an unavailable destination or a redirect must not be
+    # treated as permission to transfer. Confirm separately in the normal flow.
+    fail "destination owner for $repo does not match $ORG; reconcile transfer separately" ""
   fi
 done
 
@@ -175,6 +150,10 @@ is_id "${cfg_id:-}" && {
 configure() {
   local repo=$1 desc=$2 homepage=$3 topics=$4 check=$5
   local R="repos/$ORG/$repo"
+  if [ "${ready_repos[$repo]:-false}" != true ]; then
+    warn "Skipping settings for $repo; destination ownership not confirmed"
+    return
+  fi
   echo "== $ORG/$repo"
 
   json PATCH "$R" "description, features, merge settings, secret scanning + push protection" <<EOF
@@ -197,7 +176,10 @@ EOF
   json PUT "$R/actions/permissions/fork-pr-contributor-approval" "Fork PRs need approval for external contributors" \
     <<<'{"approval_policy": "all_external_contributors"}'
 
-  if gh api "$R/rulesets" --jq '.[].name' 2>/dev/null | grep -qx "Protect main"; then
+  local rulesets
+  if ! rulesets=$(gh api "$R/rulesets" --jq '.[].name' --paginate 2>/dev/null); then
+    fail "ruleset lookup for $repo not verified; no rule creation" ""
+  elif grep -qx "Protect main" <<<"$rulesets"; then
     ok "ruleset 'Protect main' already exists"
   else
     json POST "$R/rulesets" "ruleset 'Protect main' (no deletion/force-push, PR + CI '$check' required, admin bypass)" <<EOF

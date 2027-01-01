@@ -71,6 +71,10 @@ Skill klasörleri **`.agents/skills/`** altına kopyalanır. Bu klasörü **Open
   done
   for skill in orchnes-360/skills/*; do
     [ -d "$skill" ] && [ ! -L "$skill" ] || exit 1
+    if ! nonregular=$(find "$skill" ! -type f ! -type d -print) || [ -n "$nonregular" ]; then
+      printf 'Unsupported source entry in %s\n' "$skill" >&2
+      exit 1
+    fi
     dest=".agents/skills/${skill##*/}"
     if [ -e "$dest" ] || [ -L "$dest" ]; then
       printf 'Already exists; no overwrite: %s\n' "$dest" >&2
@@ -86,6 +90,7 @@ Skill klasörleri **`.agents/skills/`** altına kopyalanır. Bu klasörü **Open
 )
 ```
 Mevcut beceri klasörlerinin üzerine yazılmaz. Bir klasör zaten varsa inceleyin ve belirgin güncelleme akışı için CLI kullanın. Betik kopyalamadan önce tüm çakışmaları kontrol eder; kesilen veya başarısız kopyalama yalnızca yeni oluşturulan eksik klasörler bırakabilir, bunları elle inceleyin.
+Yalnız incelenmiş, güvenilir bir kaynak kopyası kullanın; bu yöntem kaynak girdilerinin normal dosya veya klasör olduğunu kontrol eder, anlamsal geçerliliği doğrulamaz. Tam kaynak biçimi denetimi için önce depo doğrulayıcısını çalıştırın veya doğrulamalı kurulum için CLI kullanın.
 Tüm projelerde kullanmak için bunun yerine `~/.agents/skills/` kullanılır.
 
 ### Claude Code

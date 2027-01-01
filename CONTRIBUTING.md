@@ -22,6 +22,6 @@ Small, focused PRs. One skill per PR when adding new skills.
 
 ## Maintainers: historical GitHub settings bootstrap
 
-`scripts/github-setup.sh` is a historical administrative bootstrap, not a routine metadata or CI command. It can transfer repositories and modify organization, GitHub Actions, security and branch settings. Never fetch and immediately execute the mutable remote script. Review the exact pinned source, verify the current organization policy and intended changes, and obtain explicit owner authorization before any separate administrative use. No invocation is needed to contribute skills or run local tests.
+`scripts/github-setup.sh` is a historical administrative bootstrap, not a routine metadata or CI command. It can modify organization, GitHub Actions, security and branch settings. Repository transfers and profile repository/README creation require separate review; failed or ambiguous reads never authorize creation or transfer. A failed configuration creation attempt requires reconciliation before any retry. Never fetch and immediately execute the mutable remote script. Review the exact pinned source, verify the current organization policy and intended changes, and obtain explicit owner authorization before any separate administrative use. No invocation is needed to contribute skills or run local tests.
 
 The unit tests use a fake in-process GitHub CLI with no authenticated provider or real mutation. They test error and read-back reporting, not successful live configuration.

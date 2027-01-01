@@ -91,6 +91,10 @@ Copy the skill folders into **`.agents/skills/`** — read by **OpenAI Codex, Cu
   done
   for skill in orchnes-360/skills/*; do
     [ -d "$skill" ] && [ ! -L "$skill" ] || exit 1
+    if ! nonregular=$(find "$skill" ! -type f ! -type d -print) || [ -n "$nonregular" ]; then
+      printf 'Unsupported source entry in %s\n' "$skill" >&2
+      exit 1
+    fi
     dest=".agents/skills/${skill##*/}"
     if [ -e "$dest" ] || [ -L "$dest" ]; then
       printf 'Already exists; no overwrite: %s\n' "$dest" >&2
@@ -106,6 +110,7 @@ Copy the skill folders into **`.agents/skills/`** — read by **OpenAI Codex, Cu
 )
 ```
 Existing skill directories are intentionally never overwritten; if one already exists, inspect it and use the CLI's explicit update flow instead. The script checks all conflicts before copying; an interrupted or failed copy may leave only newly created partial directories for manual inspection.
+Use only a reviewed, trusted checkout; this recipe checks that every source entry is a normal file or directory, not its semantic validity. Run the repository validator first for a full source-format check, or use the CLI for a validated installation.
 For all your projects use `~/.agents/skills/` instead.
 
 ### Claude Code

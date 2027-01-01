@@ -53,6 +53,22 @@ class ManualInstallTests(unittest.TestCase):
                     self.assertEqual((root / ".agents/skills" / name / "SKILL.md").read_text(),
                                      "new " + name)
 
+    def test_manual_recipe_rejects_nested_nonregular_source_before_copy(self):
+        for filename in ("README.md", "README.tr.md"):
+            with self.subTest(filename=filename), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                self.populate(root)
+                target = root / "fixture.txt"
+                target.write_text("ordinary fixture")
+                link = root / "orchnes-360/skills/second/reference.md"
+                try:
+                    link.symlink_to(target)
+                except (OSError, NotImplementedError):
+                    self.skipTest("symlink unavailable")
+                r = self.run_recipe(filename, root)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertFalse((root / ".agents/skills/first").exists())
+
     def test_symlink_destination_is_not_followed(self):
         for filename in ("README.md", "README.tr.md"):
             with self.subTest(filename=filename), tempfile.TemporaryDirectory() as temp:

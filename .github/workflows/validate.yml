@@ -16,6 +16,13 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Ensure ripgrep is available for documented command regression
+        run: |
+          if ! command -v rg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y ripgrep
+          fi
+          rg --version
       - run: python scripts/validate.py
       - run: python scripts/evaluate_skills.py
       - run: python -m unittest discover -s tests -v
