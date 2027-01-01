@@ -121,7 +121,7 @@ custom/project instructions (ChatGPT), or the system prompt (API). The [`orchnes
 4. **Vendor-neutral.** No dependency on a specific model or tool; tool-specific notes live in references.
 
 ## Contributing
-See [CONTRIBUTING.md](CONTRIBUTING.md), the [code of conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md). Run `python scripts/validate.py` before opening a PR.
+See [CONTRIBUTING.md](CONTRIBUTING.md), the [code of conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md). Run `python scripts/validate.py`, `python scripts/evaluate_skills.py`, and `python -m unittest discover -s tests -v` before opening a PR. See [offline evaluation and limits](evals/README.md) for what these tests prove (and do not prove).
 
 ## License
 [MIT](LICENSE) © Ömer Faruk Alibal · [Orchnes](https://github.com/orchnesai)
